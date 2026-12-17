@@ -26,13 +26,15 @@ def check_ui(page):
     expect(heading).to_have_css("color", "rgb(20, 41, 56)")
     expect(switch).not_to_be_checked()
     switch.dblclick()
+    expect(heading).to_have_css("color", "rgb(240, 245, 250)")
+    expect(switch).to_be_checked()
     expect(page.locator("html.text1-switching")).to_have_count(0)
     expect(page.get_by_role("menu", include_hidden=True)).to_have_count(0)
     page.get_by_role("button", name="重設查詢").click()
     expect(page.get_by_text("121 處", exact=True)).to_be_visible()
     expect(page.get_by_role("list", name="各行政區小型車位數，由多到少")
            .get_by_role("listitem")).to_have_count(22)
-    expect(page.get_by_text("請使用右上角 ⋮ 的主題選項。")).to_have_count(0)
+    expect(page.locator("#text1-appearance [role=status]")).to_be_empty()
     expect(page.get_by_test_id("stException")).to_have_count(0)
     assert not errors, errors
 

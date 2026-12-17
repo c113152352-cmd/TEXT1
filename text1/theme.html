@@ -42,7 +42,9 @@
   if (app) window.text1ThemeObserver.observe(app, {attributes:true, attributeFilter:["class"]});
   sync();
 
-  button.onclick = async () => {
+  button.onclick = async event => {
+    // A double-click is one intent, even if the first change finishes between clicks.
+    if (event.detail > 1) return;
     if (root.classList.contains("text1-switching")) return;
     const status = panel.querySelector('[role="status"]');
     const menu = byTestId("stMainMenuButton");
