@@ -15,7 +15,7 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(app.metric[0].value, "121 處")
         app.slider[0].set_range(10, 84)
         app.radio[0].set_value("由多到少").run()
-        spots = app.dataframe[0].value["可提供小型車停車位"]
+        spots = app.dataframe[-1].value["可提供小型車停車位"]
         self.assertTrue(spots.between(10, 84).all() and spots.is_monotonic_decreasing)
         app.text_input[0].set_value("岡山國中").run()
         self.assertEqual(app.metric[1].value, "84 個")

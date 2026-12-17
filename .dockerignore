@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!app.py
+!parking_lots.csv
+!text1/
+!text1/*.py
+!text1/place.html
+**/__pycache__

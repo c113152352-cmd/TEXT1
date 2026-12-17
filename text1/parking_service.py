@@ -43,3 +43,12 @@ def filter_parking_data(
 def get_district_capacity(data: pd.DataFrame) -> pd.Series:
     """計算每個行政區符合條件的車位總數，並由多至少排序。"""
     return data.groupby(DISTRICT_COLUMN)[SPOTS_COLUMN].sum().sort_values(ascending=False)
+
+
+def district_report(data: pd.DataFrame) -> pd.DataFrame:
+    """分母只計入本次查詢的車位。"""
+    report = data.groupby(DISTRICT_COLUMN)[SPOTS_COLUMN].agg(["size", "sum", "mean"])
+    report.columns = ["處所數", "車位總數", "平均每處車位"]
+    total = report["車位總數"].sum()
+    report["車位占比 (%)"] = report["車位總數"] * 100 / total if total else 0
+    return report.round(2).sort_values("車位總數", ascending=False).reset_index()

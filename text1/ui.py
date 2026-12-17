@@ -13,6 +13,7 @@ from text1.parking_service import (
     SPOTS_COLUMN,
     filter_parking_data,
     get_district_capacity,
+    district_report,
 )
 
 
@@ -62,14 +63,19 @@ def run_app() -> None:
     middle.metric("符合條件的車位總數", f"{filtered[SPOTS_COLUMN].sum():,} 個")
     right.metric("涵蓋行政區", f"{filtered[DISTRICT_COLUMN].nunique()} 區")
 
+    st.caption("資料列出臨時停車容量，無即時剩餘車位或開放狀態。")
     st.subheader("各行政區小型車位總數")
     if filtered.empty:
         st.info("沒有符合條件的資料，請調整左側篩選條件。")
-    else:
-        st.bar_chart(get_district_capacity(filtered))
-
-    if filtered.empty:
         return
+    st.bar_chart(get_district_capacity(filtered))
+    with st.expander("比較行政區與下載報表"):
+        report = district_report(filtered)
+        st.caption("占比以本次查詢的車位總數為分母，四捨五入至小數點後兩位。")
+        st.dataframe(report, hide_index=True, width="stretch")
+        st.download_button("下載行政區報表", report.to_csv(index=False, encoding="utf-8-sig"),
+                           "districts.csv", "text/csv")
+
     st.subheader("停車處所清單")
     st.dataframe(filtered[DISPLAY_COLUMNS], width="stretch", hide_index=True)
     st.download_button(
