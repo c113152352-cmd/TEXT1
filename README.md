@@ -1,71 +1,84 @@
 # TEXT1｜高雄市停車場查詢系統
 
-選修課小型專題：使用 Python、Streamlit 與 Pandas 製作的高雄市停車場資料查詢工具。
+TEXT1 提供兩種查詢方式。規劃活動停車空間時，可查詢高雄市臨時停車處所的容量與行政區分布。出門前想找車位時，可在互動地圖查看一般停車場最近回報的小型車空位。
 
-[三版更新紀錄](CHANGELOG.md) · [DDD、UML 與驗收情境](docs/design.md) · [CI 執行紀錄](https://github.com/c113152352-cmd/TEXT1/actions)
+兩種模式使用不同的市府資料。臨時處所的容量是規劃數值，不能用來判斷現場還有多少空位。
 
-## 功能
+## 快速啟動
 
-- 車位升降排序及一鍵重設，行政區留空可查全市。
-- 在清單下方選取場地，由地址開啟 Google 地圖搜尋。資料只有容量，請另外確認是否開放。
-- 展開行政區比較，下載含處所數、總容量、平均及占比的報表。
-
-- 依處所名稱或地址搜尋停車場。
-- 依行政區及小型車位範圍篩選資料。
-- 顯示符合條件的處所數、車位總數與行政區數。
-- 以長條圖比較各行政區的小型車位總數。
-- 查看停車場清單，並下載目前篩選結果為 CSV。
-
-## 資料來源
-
-- 資料集名稱：停車場資訊
-- 提供機關：高雄市政府交通局
-- 用途：提供高雄市轄內各行政區停車場資訊。
-- 官方資料集頁面：[高雄市政府資料開放平台－停車場資訊](https://data.kcg.gov.tw/DataSet/Detail/a35d8a8f-557f-4fc7-bf21-f5b2afa99f8c)
-- 官方頁面標示下載格式：CSV、JSON。
-- 系統使用欄位：行政區、臨時停車處所、可提供小型車停車位、地址（原始檔另含 Seq）。
-- 本專案附帶 `parking_lots.csv`，是從使用者提供的下載檔複製而來；此檔案有 121 筆資料。資料會隨資料來源更新，請以官方平台及附帶檔案的實際內容為準。
-
-## 啟動方式
-
-請先安裝 Python 3.10 或 3.11。於本資料夾開啟終端機後執行：
+使用 Python 3.10 或 3.11，在包含 `app.py` 和 `requirements.txt` 的專案根目錄執行以下指令。
 
 ```powershell
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Streamlit 啟動後會在瀏覽器開啟本機頁面。停止程式可在終端機按 `Ctrl+C`。
+開啟 [http://localhost:8501](http://localhost:8501)。按 `Ctrl+C` 停止服務。更新主題設定後，請重新啟動服務並重新整理頁面。
 
-## 專案檔案
+若使用 Docker Compose，可在同一目錄執行 `docker compose up --build`，並透過相同網址使用系統。執行 `docker compose down` 即可停止並移除容器。
 
-- `app.py`：程式入口，啟動 Streamlit 畫面。
-- `text1/data_loader.py`：讀取 CSV、檢查欄位並整理車位數。
-- `text1/parking_service.py`：處理關鍵字、行政區、車位範圍篩選及行政區統計。
-- `text1/ui.py`：顯示查詢條件、指標、圖表、清單與下載功能。
-- `text1/__init__.py`：讓 Python 將 `text1` 識別為模組套件。
-- `parking_lots.csv`：資料集 CSV 原始資料副本（UTF-8 with BOM）。
-- `requirements.txt`：必要 Python 套件。
-- `README.md`：專題說明及操作方式。
+## 查詢方式
 
-資料處理和查詢邏輯已從畫面拆開，方便之後分別修改或增加功能；目前仍維持精簡的 Python 套件結構，沒有額外資料庫或服務。
+### 臨時停車處所
 
-## 開發與展示
+1. 在側欄輸入處所名稱或地址，可同時選擇多個行政區。行政區留空時搜尋全市。
+2. 拖曳滑桿設定車位上下限，選擇排序方式。範圍包含兩個端點。
+3. 查看清單或展開「比較行政區與下載報表」。明細和統計報表均可下載為 CSV。
+4. 在「查找位置」選擇處所，核對地址後開啟 Google 地圖搜尋。
 
-一般使用只需要上面的 Python 步驟。從根目錄執行 `python -m unittest discover -s tests -v`，涵蓋領域規則、AppTest 互動、地圖及報表。
+例如，搜尋「岡山國中」可查到一處可提供 84 個小型車位的場地。按「重設查詢」後，隨附資料共 121 處、22 個行政區、3,573 個車位。
 
-若已安裝 Docker Desktop，執行 `docker compose up --build`，開啟 http://localhost:8501 。停止後執行 `docker compose down`。
+### 即時車位地圖
 
-展示元件時使用 Node.js 24，依序執行 `npm ci`、`npm run storybook`，開啟 http://localhost:6006 。選擇地點卡片，使用 Controls 調整文字，透過 Accessibility 面板檢視問題。Storybook 與 Python 共用 `text1/place.html`，各自填入範例或查詢資料。
+切換到「即時車位地圖」，選擇行政區或輸入場名、地址。勾選「只顯示有空位的停車場」可排除已滿和未提供空位的場地。拖曳或縮放地圖，將游標移到圓點上查看場名、地址、容量及空位。清單依空位數由多到少排列。
 
-GitHub Actions 會在推送與 PR 時執行 Python 測試、建置 Storybook 靜態檔和檢查 Docker 健康狀態。可在成功的工作流程頁下載 storybook 成品。
+| 地圖標記 | 狀態 | 統計方式 |
+| --- | --- | --- |
+| 綠色 | 有空位 | 加入已回報空位合計 |
+| 紅色 | 已滿 | 已回報 0 位 |
+| 灰色 | 未提供 | 獨立計算場數，不推估空位 |
 
-## v1.4.0 即時車位地圖
+地圖頁每分鐘重新查詢，也可按「立即更新」。畫面顯示臺灣時間的資料擷取時刻，市府未提供各場最後回報時間。若無法連線，仍可切回臨時停車處所查詢本機資料。
 
-在專案根目錄執行 `python -m streamlit run app.py`。預設深色，可在右上角選單的 Settings → Theme 選擇淺色。若已啟動，請停止後重開以套用設定。
+### 外觀
 
-選「即時車位地圖」，選行政區、輸入場名或地址，勾選只顯示有空位的停車場。拖曳、縮放並指向圓點查看資訊。清單按空位排序，點「查看位置」開啟 Google 地圖。
+點選應用程式右上角的 **⋮**，在選單頂端選擇 **System**（跟隨系統）、**Light**（淺色）或 **Dark**（深色）。地圖底色會配合目前主題切換。
 
-資料取自[高雄市公有停車場服務資訊網](https://kpp.tbkc.gov.tw/ParkingLocation/ParkingLocation)的公開地圖請求 `POST /ParkingLocation/ParkingLotPost`，底圖由 CARTO 提供。需連網，無需申請金鑰。只列有有效座標及正小型車容量的場地。小型車空位為 0 表示已滿，負值、缺漏或超過容量顯示未提供，不納入空位加總。每分鐘重新查詢，可按立即更新。擷取時間不代表各場回報時間，請以現場為準。市府網站若變更介面，可能需要調整 `text1/live.py`。
+## 版本沿革
 
-原本的臨時停車 CSV 不含即時資訊，網路中斷時仍可切回使用。
+| 版本 | 功能與設計變更 |
+| --- | --- |
+| 初始版本 | 將市府 CSV 整理成可查詢的清單，提供名稱或地址搜尋、行政區多選、最低車位數篩選、容量長條圖與明細下載。將資料讀取、查詢邏輯和畫面拆成獨立模組。 |
+| v1.1.0 | 將最低車位數擴充為雙端範圍，加入容量排序與一鍵重設。修正根目錄啟動入口，以 `CapacityRange` 集中管理邊界規則，加入 AppTest 與持續整合。 |
+| v1.2.0 | 加入地點卡片及 Google 地圖地址搜尋。Streamlit 與 Storybook 共用 HTML 範本，可獨立檢視不同場地與長文字的排版。 |
+| v1.3.0 | 新增各區處所數、總容量、平均容量與車位占比，提供獨立報表下載。加入 Docker Compose、容器健康檢查與 UML 設計文件。 |
+| v1.4.0 | 串接市府停車場地圖，依座標顯示小型車空位，支援定時與手動更新。加入深色介面，保留原有離線查詢。 |
+| v1.4.1 | 補齊淺色與深色兩套設定，修正主題選單未顯示的問題，更新側欄操作提示。 |
+
+## 資料來源與統計口徑
+
+- **臨時停車處所**採用高雄市政府交通局的[停車場資訊](https://data.kcg.gov.tw/DataSet/Detail/a35d8a8f-557f-4fc7-bf21-f5b2afa99f8c)。專案使用隨附的 `parking_lots.csv`，讀取行政區、臨時停車處所、可提供小型車停車位及地址。各區占比以本次篩選後的總容量為分母，四捨五入至小數點後兩位。
+- **即時車位**來自[高雄市公有停車場服務資訊網](https://kpp.tbkc.gov.tw/ParkingLocation/ParkingLocation)的公開請求 `POST /ParkingLocation/ParkingLotPost`。地圖使用 CARTO 底圖，需連網，無須自行申請金鑰。僅顯示座標有效且小型車容量大於零的場地。空位數缺漏、為負或高於容量時，標記為未提供。
+
+## 開發與維護
+
+| 路徑 | 責任 |
+| --- | --- |
+| `app.py`、`text1/ui.py` | 啟動 Streamlit、切換模式與呈現結果 |
+| `text1/data_loader.py` | 讀取 CSV、驗證欄位、整理車位數值 |
+| `text1/domain.py`、`text1/parking_service.py` | 驗證容量範圍、篩選、排序與行政區統計 |
+| `text1/location.py`、`text1/place.html` | 建立地點卡片與地址搜尋連結 |
+| `text1/live.py` | 取得及快取市府回應、判斷空位狀態、繪製地圖 |
+| `.streamlit/config.toml` | 定義深色與淺色主題 |
+
+### 自動化測試
+
+在根目錄執行 `python -m unittest discover -s tests -v`。測試涵蓋容量邊界、查詢重設、地圖連結、報表加總、空位判斷及連線失敗。即時查詢測試使用模擬回應，避免市府網站狀態影響測試結果。
+
+### 元件預覽
+
+使用 Node.js 24，依序執行 `npm ci` 和 `npm run storybook`。開啟 [http://localhost:6006](http://localhost:6006)，在地點卡片的 Controls 面板調整內容，並以 Accessibility 面板檢視無障礙問題。
+
+### 持續整合
+
+GitHub Actions 在推送或建立 Pull Request 時執行 Python 測試、建置 Storybook 靜態檔，並透過 Docker Compose 啟動服務及檢查 `/_stcore/health`。流程定義位於 `.github/workflows/check.yml`。

@@ -33,7 +33,7 @@ def run_app() -> None:
     st.title("🅿️ TEXT1｜高雄市停車場查詢")
     mode = st.segmented_control("查詢模式", ["臨時停車處所", "即時車位地圖"],
                                 default="臨時停車處所", selection_mode="single", required=True)
-    st.sidebar.caption("切換深淺色：右上角 ⋮ → Settings → Theme")
+    st.sidebar.caption("切換深淺色：右上角 ⋮ → 選單頂端選 Light（淺色）或 Dark（深色）")
     if mode == "即時車位地圖":
         show_live()
         return
