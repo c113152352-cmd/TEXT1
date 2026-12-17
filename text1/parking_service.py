@@ -1,6 +1,7 @@
 """停車場搜尋、篩選與統計邏輯。"""
 
 import pandas as pd
+from text1.domain import CapacityRange
 
 
 DISTRICT_COLUMN = "行政區"
@@ -14,14 +15,18 @@ def filter_parking_data(
     data: pd.DataFrame,
     keyword: str = "",
     districts: list[str] | None = None,
-    min_spots: int = 0,
+    capacity: CapacityRange | None = None,
+    order: str = "原始順序",
 ) -> pd.DataFrame:
-    """依行政區、最低車位數及處所/地址關鍵字篩選。"""
+    """依行政區、車位範圍及處所/地址關鍵字篩選。"""
     filtered = data.copy()
     if districts is not None:
         filtered = filtered[filtered[DISTRICT_COLUMN].isin(districts)]
 
-    filtered = filtered[filtered[SPOTS_COLUMN] >= min_spots]
+    if capacity:
+        filtered = filtered[filtered[SPOTS_COLUMN].map(capacity.includes)]
+    if order != "原始順序":
+        filtered = filtered.sort_values(SPOTS_COLUMN, ascending=order == "由少到多", kind="stable")
     search_text = keyword.strip()
     if search_text:
         matches_name = filtered[NAME_COLUMN].fillna("").str.contains(

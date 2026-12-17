@@ -4,6 +4,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from text1.domain import CapacityRange
 from text1.data_loader import load_parking_data
 from text1.parking_service import (
     DISPLAY_COLUMNS,
@@ -41,21 +42,18 @@ def run_app() -> None:
 
     with st.sidebar:
         st.header("查詢條件")
-        keyword = st.text_input("關鍵字（處所或地址）", placeholder="例如：國中、三民路")
-        districts = sorted(data[DISTRICT_COLUMN].dropna().unique().tolist())
-        selected_districts = st.multiselect("行政區", districts, default=districts)
-        min_spots = st.number_input(
-            "最少小型車位數",
-            min_value=0,
-            max_value=int(data[SPOTS_COLUMN].max()),
-            value=0,
-        )
+        if st.button("重設查詢"):
+            for key in ("keyword", "areas", "limits", "order"):
+                st.session_state.pop(key, None)
+        keyword = st.text_input("處所或地址", placeholder="例如：岡山國中", key="keyword")
+        districts = sorted(data[DISTRICT_COLUMN].dropna().unique())
+        selected_districts = st.multiselect("行政區（留空搜尋全市）", districts, key="areas")
+        maximum = max(1, int(data[SPOTS_COLUMN].max()))
+        limits = st.slider("小型車位數", 0, maximum, (0, maximum), key="limits")
+        order = st.radio("車位排序", ["原始順序", "由多到少", "由少到多"], key="order")
 
     filtered = filter_parking_data(
-        data,
-        keyword=keyword,
-        districts=selected_districts,
-        min_spots=int(min_spots),
+        data, keyword, selected_districts or None, CapacityRange(*limits), order
     )
 
     left, middle, right = st.columns(3)
@@ -69,6 +67,8 @@ def run_app() -> None:
     else:
         st.bar_chart(get_district_capacity(filtered))
 
+    if filtered.empty:
+        return
     st.subheader("停車處所清單")
     st.dataframe(filtered[DISPLAY_COLUMNS], width="stretch", hide_index=True)
     st.download_button(

@@ -1,2 +1,2 @@
-pandas>=2.0
-streamlit>=1.30
+streamlit==1.65.0
+pandas==2.3.3
