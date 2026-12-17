@@ -11,3 +11,7 @@ storybook-static/
 !.streamlit/
 .streamlit/*
 !.streamlit/config.toml
+
+.coverage
+htmlcov/
+coverage.xml

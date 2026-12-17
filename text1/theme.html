@@ -1,0 +1,78 @@
+<div id="text1-appearance">
+  <button type="button" role="switch" aria-checked="false" aria-label="深色模式">
+    <span class="rail" aria-hidden="true"><span></span></span>
+    深色模式
+  </button>
+  <span role="status"></span>
+</div>
+<style>
+  #text1-appearance button {
+    display:inline-flex; align-items:center; gap:10px; cursor:pointer;
+    background:transparent; color:inherit; font:inherit; font-weight:550;
+    padding:6px 10px; min-height:44px; border:1px solid transparent; border-radius:12px;
+  }
+  #text1-appearance button:hover {background:#1d9e891a}
+  #text1-appearance button:focus-visible {outline:3px solid #199b8e;outline-offset:2px}
+  #text1-appearance .rail {display:block;width:50px;padding:3px;border-radius:30px;background:#52667a}
+  #text1-appearance .rail span {
+    display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+    background:white;color:#233449;font: bold 17px/1 system-ui;
+  }
+  #text1-appearance .rail span:before {content:"☀"}
+  #text1-appearance [aria-checked=true] .rail {background:#27bda6}
+  #text1-appearance [aria-checked=true] .rail span {transform:translateX(22px)}
+  #text1-appearance [aria-checked=true] .rail span:before {content:"☾"}
+  @media (prefers-reduced-motion:no-preference) {
+    #text1-appearance .rail span {transition:transform 150ms ease}
+  }
+  html.text1-switching [data-testid="stMainMenuPopover"] {visibility:hidden}
+</style>
+<script>
+{
+  // Streamlit 1.65 owns the theme and persists the choice. Do not keep a second theme setting.
+  const panel = document.getElementById("text1-appearance");
+  const button = panel.querySelector("button");
+  const app = panel.closest(".stApp");
+  const root = document.documentElement;
+  const byTestId = id => document.querySelector('[data-testid="' + id + '"]');
+  const dark = () => getComputedStyle(panel).colorScheme === "dark";
+  const sync = () => button.setAttribute("aria-checked", String(dark()));
+  window.text1ThemeObserver?.disconnect();
+  window.text1ThemeObserver = new MutationObserver(sync);
+  if (app) window.text1ThemeObserver.observe(app, {attributes:true, attributeFilter:["class"]});
+  sync();
+
+  button.onclick = async () => {
+    if (root.classList.contains("text1-switching")) return;
+    const status = panel.querySelector('[role="status"]');
+    const menu = byTestId("stMainMenuButton");
+    const target = dark() ? "Light" : "Dark";
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    status.textContent = "";
+    root.classList.add("text1-switching");
+    try {
+      if (menu?.getAttribute("aria-expanded") === "false") menu.click();
+      const start = performance.now();
+      let option;
+      while (!(option = byTestId("stMainMenuItem-theme-" + target))) {
+        if (!menu || performance.now() - start > 1000) throw Error();
+        await frame();
+      }
+      option.click();
+      while (dark() !== (target === "Dark")) {
+        if (performance.now() - start > 1500) throw Error();
+        await frame();
+      }
+    } catch {
+      status.textContent = "請使用右上角 ⋮ 的主題選項。";
+    } finally {
+      const current = byTestId("stMainMenuButton");
+      if (current?.getAttribute("aria-expanded") === "true") current.click();
+      await frame();
+      root.classList.remove("text1-switching");
+      sync();
+      if (button.isConnected) button.focus({preventScroll:true});
+    }
+  };
+}
+</script>

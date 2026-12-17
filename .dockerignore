@@ -8,3 +8,4 @@
 **/__pycache__
 !.streamlit/
 !.streamlit/config.toml
+!text1/theme.html

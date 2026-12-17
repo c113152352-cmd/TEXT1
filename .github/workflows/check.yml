@@ -11,8 +11,22 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-      - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m coverage run --source=text1 --branch -m unittest discover -s tests -v
+      - run: python -m coverage report -m --fail-under=90
+      - run: python -m coverage html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: htmlcov/
+      - run: python -m playwright install --with-deps chromium
+      - name: Browser regression
+        run: |
+          python -m streamlit run app.py --server.headless true --server.address 127.0.0.1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8501/_stcore/health
+          python e2e/check_ui.py
   storybook:
     runs-on: ubuntu-latest
     steps:
@@ -35,3 +49,19 @@ jobs:
       - run: curl --fail http://127.0.0.1:8501/_stcore/health
       - if: always()
         run: docker compose down
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v2.0.0]')
+    needs: [python, container, storybook]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish verified v2.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git archive --format=zip --prefix=TEXT1/ -o TEXT1-v2.0.0.zip HEAD
+          gh release create v2.0.0 TEXT1-v2.0.0.zip --target "$GITHUB_SHA" --title "TEXT1 v2.0.0" --notes-file docs/v2.0.0.md

@@ -24,17 +24,18 @@ DATASET_URL = "https://data.kcg.gov.tw/DataSet/Detail/a35d8a8f-557f-4fc7-bf21-f5
 
 
 @st.cache_data
-def _get_parking_data(file_path: Path):
+def _get_parking_data(file_path: Path, modified_ns: int):
     return load_parking_data(file_path)
 
 
 def run_app() -> None:
     """建立 Streamlit 查詢頁面。"""
     st.set_page_config(page_title="TEXT1｜高雄停車場查詢", page_icon="🅿️", layout="wide")
-    st.title("🅿️ TEXT1｜高雄市停車場查詢")
+    with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
+        st.title("高雄市停車場查詢", width="content")
+        theme_switch()
     mode = st.segmented_control("查詢模式", ["臨時停車處所", "即時車位地圖"],
                                 default="臨時停車處所", selection_mode="single", required=True)
-    theme_switch()
     if mode == "即時車位地圖":
         show_live()
         return
@@ -45,7 +46,7 @@ def run_app() -> None:
         st.stop()
 
     try:
-        data = _get_parking_data(DATA_FILE)
+        data = _get_parking_data(DATA_FILE, DATA_FILE.stat().st_mtime_ns)
     except (OSError, ValueError) as error:
         st.error(f"讀取資料時發生問題：{error}")
         st.stop()
@@ -55,12 +56,12 @@ def run_app() -> None:
         if st.button("重設查詢"):
             for key in ("keyword", "areas", "limits", "order"):
                 st.session_state.pop(key, None)
-        keyword = st.text_input("處所或地址", placeholder="例如：岡山國中", key="keyword")
+        keyword = st.text_input("處所或地址", placeholder="例如：岡山國中", key="keyword", persist_state="session")
         districts = sorted(data[DISTRICT_COLUMN].dropna().unique())
-        selected_districts = st.multiselect("行政區（留空搜尋全市）", districts, key="areas")
+        selected_districts = st.multiselect("行政區（留空搜尋全市）", districts, key="areas", persist_state="session")
         maximum = max(1, int(data[SPOTS_COLUMN].max()))
-        limits = st.slider("小型車位數", 0, maximum, (0, maximum), key="limits")
-        order = st.radio("車位排序", ["原始順序", "由多到少", "由少到多"], key="order")
+        limits = st.slider("小型車位數", 0, maximum, (0, maximum), key="limits", persist_state="session")
+        order = st.radio("車位排序", ["原始順序", "由多到少", "由少到多"], key="order", persist_state="session")
 
     filtered = filter_parking_data(
         data, keyword, selected_districts or None, CapacityRange(*limits), order
@@ -94,10 +95,10 @@ def run_app() -> None:
     )
 
     st.subheader("查找位置")
-    labels = [f"{area} · {name} ｜ {address}" for area, name, _, address
-              in filtered[DISPLAY_COLUMNS].itertuples(index=False, name=None)]
-    choice = st.selectbox("選擇停車處所", range(len(labels)), format_func=labels.__getitem__)
-    area, name, spots, address = filtered[DISPLAY_COLUMNS].iloc[choice]
+    labels = {index: f"{area} · {name} ｜ {address}" for index, area, name, _, address
+              in filtered[DISPLAY_COLUMNS].itertuples(name=None)}
+    choice = st.selectbox("選擇停車處所", list(labels), format_func=labels.__getitem__)
+    area, name, spots, address = filtered.loc[choice, DISPLAY_COLUMNS]
     st.html(place_card(area, name, address, spots))
     st.caption("依公開地址搜尋，請核對地圖結果。車位數是資料所列容量，非即時空位。")
 
