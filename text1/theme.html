@@ -42,10 +42,17 @@
   if (app) window.text1ThemeObserver.observe(app, {attributes:true, attributeFilter:["class"]});
   sync();
 
-  button.onclick = async event => {
-    // A double-click is one intent, even if the first change finishes between clicks.
+  let queued = false;
+  button.onclick = event => {
     if (event.detail > 1) return;
-    if (root.classList.contains("text1-switching")) return;
+    if (root.classList.contains("text1-switching")) {
+      queued = !queued;
+      return;
+    }
+    switchTheme();
+  };
+
+  async function switchTheme() {
     const status = panel.querySelector('[role="status"]');
     const menu = byTestId("stMainMenuButton");
     const target = dark() ? "Light" : "Dark";
@@ -53,6 +60,7 @@
     status.textContent = "";
     root.classList.add("text1-switching");
     try {
+      await frame();
       if (menu?.getAttribute("aria-expanded") === "false") menu.click();
       const start = performance.now();
       let option;
@@ -73,7 +81,13 @@
       await frame();
       root.classList.remove("text1-switching");
       sync();
-      if (button.isConnected) button.focus({preventScroll:true});
+      if (button.isConnected) {
+        button.focus({preventScroll:true});
+        if (queued) {
+          queued = false;
+          switchTheme();
+        }
+      }
     }
   };
 }

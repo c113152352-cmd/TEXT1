@@ -25,6 +25,8 @@ def check_ui(page):
     switch.press("Space")
     expect(heading).to_have_css("color", "rgb(20, 41, 56)")
     expect(switch).not_to_be_checked()
+    expect(page.locator("html.text1-switching")).to_have_count(0)
+    expect(page.get_by_role("menu", include_hidden=True)).to_have_count(0)
     switch.dblclick()
     expect(heading).to_have_css("color", "rgb(240, 245, 250)")
     expect(switch).to_be_checked()
