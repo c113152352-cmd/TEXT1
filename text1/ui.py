@@ -4,6 +4,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from text1.location import place_card
 from text1.domain import CapacityRange
 from text1.data_loader import load_parking_data
 from text1.parking_service import (
@@ -77,6 +78,14 @@ def run_app() -> None:
         file_name="kaohsiung_parking_filtered.csv",
         mime="text/csv",
     )
+
+    st.subheader("查找位置")
+    labels = [f"{area} · {name} ｜ {address}" for area, name, _, address
+              in filtered[DISPLAY_COLUMNS].itertuples(index=False, name=None)]
+    choice = st.selectbox("選擇停車處所", range(len(labels)), format_func=labels.__getitem__)
+    area, name, spots, address = filtered[DISPLAY_COLUMNS].iloc[choice]
+    st.html(place_card(area, name, address, spots))
+    st.caption("依公開地址搜尋，請核對地圖結果。車位數是資料所列容量，非即時空位。")
 
     with st.expander("資料來源與欄位說明"):
         st.markdown(

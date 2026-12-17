@@ -1,0 +1,13 @@
+{
+  "devDependencies": {
+    "@storybook/addon-a11y": "^10.6.11",
+    "@storybook/html-vite": "^10.6.11",
+    "storybook": "^10.6.11",
+    "vite": "^7.3.8"
+  },
+  "private": true,
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
+  }
+}
