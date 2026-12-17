@@ -6,3 +6,5 @@
 !text1/*.py
 !text1/place.html
 **/__pycache__
+!.streamlit/
+!.streamlit/config.toml

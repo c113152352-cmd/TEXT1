@@ -4,6 +4,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from text1.live import show_live
 from text1.location import place_card
 from text1.domain import CapacityRange
 from text1.data_loader import load_parking_data
@@ -30,7 +31,13 @@ def run_app() -> None:
     """建立 Streamlit 查詢頁面。"""
     st.set_page_config(page_title="TEXT1｜高雄停車場查詢", page_icon="🅿️", layout="wide")
     st.title("🅿️ TEXT1｜高雄市停車場查詢")
-    st.caption("依高雄市政府公開資料，搜尋停車處所並比較各行政區的車位數。")
+    mode = st.segmented_control("查詢模式", ["臨時停車處所", "即時車位地圖"],
+                                default="臨時停車處所", selection_mode="single", required=True)
+    st.sidebar.caption("切換深淺色：右上角 ⋮ → Settings → Theme")
+    if mode == "即時車位地圖":
+        show_live()
+        return
+    st.caption("臨時停車處所使用獨立的市府清單。一般停車場空位請切換到「即時車位地圖」。")
 
     if not DATA_FILE.exists():
         st.error("找不到 parking_lots.csv，請將資料檔放在 app.py 同一個資料夾。")

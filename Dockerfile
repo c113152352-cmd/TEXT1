@@ -3,6 +3,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py parking_lots.csv ./
+COPY .streamlit/config.toml .streamlit/config.toml
 COPY text1/ ./text1/
 ENV HOME=/tmp PYTHONDONTWRITEBYTECODE=1
 USER 10001

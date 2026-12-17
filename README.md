@@ -59,3 +59,13 @@ Streamlit 啟動後會在瀏覽器開啟本機頁面。停止程式可在終端�
 展示元件時使用 Node.js 24，依序執行 `npm ci`、`npm run storybook`，開啟 http://localhost:6006 。選擇地點卡片，使用 Controls 調整文字，透過 Accessibility 面板檢視問題。Storybook 與 Python 共用 `text1/place.html`，各自填入範例或查詢資料。
 
 GitHub Actions 會在推送與 PR 時執行 Python 測試、建置 Storybook 靜態檔和檢查 Docker 健康狀態。可在成功的工作流程頁下載 storybook 成品。
+
+## v1.4.0 即時車位地圖
+
+在專案根目錄執行 `python -m streamlit run app.py`。預設深色，可在右上角選單的 Settings → Theme 選擇淺色。若已啟動，請停止後重開以套用設定。
+
+選「即時車位地圖」，選行政區、輸入場名或地址，勾選只顯示有空位的停車場。拖曳、縮放並指向圓點查看資訊。清單按空位排序，點「查看位置」開啟 Google 地圖。
+
+資料取自[高雄市公有停車場服務資訊網](https://kpp.tbkc.gov.tw/ParkingLocation/ParkingLocation)的公開地圖請求 `POST /ParkingLocation/ParkingLotPost`，底圖由 CARTO 提供。需連網，無需申請金鑰。只列有有效座標及正小型車容量的場地。小型車空位為 0 表示已滿，負值、缺漏或超過容量顯示未提供，不納入空位加總。每分鐘重新查詢，可按立即更新。擷取時間不代表各場回報時間，請以現場為準。市府網站若變更介面，可能需要調整 `text1/live.py`。
+
+原本的臨時停車 CSV 不含即時資訊，網路中斷時仍可切回使用。

@@ -8,3 +8,6 @@ venv/
 /outputs/
 node_modules/
 storybook-static/
+!.streamlit/
+.streamlit/*
+!.streamlit/config.toml
